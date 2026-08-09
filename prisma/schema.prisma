@@ -13,6 +13,8 @@ datasource db {
 // Standard Auth.js (NextAuth) models — see https://authjs.dev/getting-started/adapters/prisma
 model User {
   id            String    @id @default(cuid())
+  // Public handle, unique. Required for credentials signup; null for OAuth-only accounts until they set one.
+  username      String?   @unique
   name          String?
   email         String?   @unique
   emailVerified DateTime?
@@ -21,6 +23,7 @@ model User {
   passwordHash  String?
   accounts      Account[]
   sessions      Session[]
+  characters    Character[]
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -64,4 +67,46 @@ model VerificationToken {
 
   @@unique([identifier, token])
   @@map("verification_tokens")
+}
+
+// Game profile models — a User can have multiple Characters ("saves").
+model Character {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  avatar    String?
+  level     Int      @default(1)
+  exp       Int      @default(0)
+  gold      Int      @default(0)
+  createdAt DateTime @default(now())
+
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  masteries CharacterMastery[]
+
+  @@map("characters")
+}
+
+model Mastery {
+  id          String @id @default(cuid())
+  key         String @unique
+  name        String
+  description String
+
+  characters CharacterMastery[]
+
+  @@map("masteries")
+}
+
+model CharacterMastery {
+  id          String @id @default(cuid())
+  characterId String
+  masteryId   String
+  level       Int    @default(1)
+  exp         Int    @default(0)
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  mastery   Mastery   @relation(fields: [masteryId], references: [id], onDelete: Cascade)
+
+  @@unique([characterId, masteryId])
+  @@map("character_masteries")
 }

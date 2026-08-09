@@ -14,18 +14,18 @@ export default function LoginPage() {
 
         <form action={action} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <label htmlFor="email" className="text-sm font-medium">
-              E-mail
+            <label htmlFor="identifier" className="text-sm font-medium">
+              E-mail ou usuário
             </label>
             <input
-              id="email"
-              name="email"
-              type="email"
+              id="identifier"
+              name="identifier"
+              type="text"
               required
               className="rounded border border-black/[.08] bg-transparent px-3 py-2 text-sm dark:border-white/[.145]"
             />
-            {state?.errors?.email && (
-              <p className="text-sm text-red-600">{state.errors.email[0]}</p>
+            {state?.errors?.identifier && (
+              <p className="text-sm text-red-600">{state.errors.identifier[0]}</p>
             )}
           </div>
 

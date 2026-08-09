@@ -14,6 +14,7 @@ import {
 export async function signup(_state: SignupFormState, formData: FormData): Promise<SignupFormState> {
   const validatedFields = SignupFormSchema.safeParse({
     name: formData.get("name"),
+    username: formData.get("username"),
     email: formData.get("email"),
     password: formData.get("password"),
   });
@@ -22,25 +23,32 @@ export async function signup(_state: SignupFormState, formData: FormData): Promi
     return { errors: validatedFields.error.flatten().fieldErrors };
   }
 
-  const { name, email, password } = validatedFields.data;
+  const { name, username, email, password } = validatedFields.data;
 
-  const existingUser = await prisma.user.findUnique({ where: { email } });
+  const existingUser = await prisma.user.findFirst({
+    where: { OR: [{ email }, { username }] },
+  });
   if (existingUser) {
-    return { message: "Já existe uma conta com este e-mail." };
+    return {
+      message:
+        existingUser.email === email
+          ? "Já existe uma conta com este e-mail."
+          : "Este nome de usuário já está em uso.",
+    };
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
 
   await prisma.user.create({
-    data: { name, email, passwordHash },
+    data: { name, username, email, passwordHash },
   });
 
-  await signIn("credentials", { email, password, redirectTo: "/menu" });
+  await signIn("credentials", { identifier: email, password, redirectTo: "/menu" });
 }
 
 export async function login(_state: LoginFormState, formData: FormData): Promise<LoginFormState> {
   const validatedFields = LoginFormSchema.safeParse({
-    email: formData.get("email"),
+    identifier: formData.get("identifier"),
     password: formData.get("password"),
   });
 
@@ -55,7 +63,7 @@ export async function login(_state: LoginFormState, formData: FormData): Promise
     });
   } catch (error) {
     if (error instanceof AuthError) {
-      return { message: "E-mail ou senha inválidos." };
+      return { message: "E-mail/usuário ou senha inválidos." };
     }
     throw error;
   }

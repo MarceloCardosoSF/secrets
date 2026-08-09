@@ -2,6 +2,12 @@ import { z } from "zod";
 
 export const SignupFormSchema = z.object({
   name: z.string().trim().min(2, "O nome deve ter pelo menos 2 caracteres."),
+  username: z
+    .string()
+    .trim()
+    .min(3, "O usuário deve ter pelo menos 3 caracteres.")
+    .max(20, "O usuário deve ter no máximo 20 caracteres.")
+    .regex(/^[a-zA-Z0-9_]+$/, "Use apenas letras, números e underscore."),
   email: z.email("Informe um e-mail válido.").trim(),
   password: z
     .string()
@@ -14,6 +20,7 @@ export type SignupFormState =
   | {
       errors?: {
         name?: string[];
+        username?: string[];
         email?: string[];
         password?: string[];
       };
@@ -22,16 +29,17 @@ export type SignupFormState =
   | undefined;
 
 export const LoginFormSchema = z.object({
-  email: z.email("Informe um e-mail válido.").trim(),
+  identifier: z.string().trim().min(1, "Informe seu e-mail ou usuário."),
   password: z.string().min(1, "Informe a senha."),
 });
 
 export type LoginFormState =
   | {
       errors?: {
-        email?: string[];
+        identifier?: string[];
         password?: string[];
       };
       message?: string;
     }
   | undefined;
+

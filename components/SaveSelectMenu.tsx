@@ -1,21 +1,42 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type DragEvent } from "react";
 
 type SaveSlot = {
   id: string;
   title: string;
   subtitle: string;
+  isNew?: boolean;
 };
 
-const INITIAL_SAVES: SaveSlot[] = [
-  { id: "save-1", title: "Save 1", subtitle: "Personagem: Kael, Nv. 12" },
-  { id: "save-2", title: "Save 2", subtitle: "Personagem: Vex, Nv. 7" },
-  { id: "save-3", title: "Novo personagem", subtitle: "Começar uma nova jornada" },
-];
+export type CharacterSummary = {
+  id: string;
+  name: string;
+  level: number;
+};
 
-export function SaveSelectMenu() {
-  const [availableSaves, setAvailableSaves] = useState(INITIAL_SAVES);
+function toSaveSlot(character: CharacterSummary): SaveSlot {
+  return {
+    id: character.id,
+    title: character.name,
+    subtitle: `Nível ${character.level}`,
+  };
+}
+
+const NEW_CHARACTER_SLOT: SaveSlot = {
+  id: "new",
+  title: "Novo personagem",
+  subtitle: "Começar uma nova jornada",
+  isNew: true,
+};
+
+export function SaveSelectMenu({ characters }: { characters: CharacterSummary[] }) {
+  const router = useRouter();
+  const [availableSaves, setAvailableSaves] = useState<SaveSlot[]>([
+    ...characters.map(toSaveSlot),
+    NEW_CHARACTER_SLOT,
+  ]);
   const [selectedSave, setSelectedSave] = useState<SaveSlot | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -43,6 +64,11 @@ export function SaveSelectMenu() {
     const id = event.dataTransfer.getData("text/plain");
     const save = availableSaves.find((s) => s.id === id);
     if (save) selectSave(save);
+  }
+
+  function handleContinue() {
+    if (!selectedSave) return;
+    router.push(selectedSave.isNew ? "/menu/new" : `/play/${selectedSave.id}`);
   }
 
   return (
@@ -108,6 +134,7 @@ export function SaveSelectMenu() {
       <button
         type="button"
         disabled={!selectedSave}
+        onClick={handleContinue}
         className="mt-2 rounded-full bg-foreground px-6 py-2 text-sm font-medium text-background transition-colors hover:bg-[#383838] disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-[#ccc]"
       >
         Continuar
