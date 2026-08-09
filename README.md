@@ -1,5 +1,22 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Autenticação e contas
+
+Este projeto usa [Auth.js (next-auth v5)](https://authjs.dev) com [Prisma](https://www.prisma.io) + PostgreSQL para cadastro/login (e-mail e senha) e login com Google.
+
+### Configurar o banco (Postgres via Docker)
+
+```bash
+docker compose up -d
+cp .env.example .env
+npx auth secret        # popula AUTH_SECRET no .env
+npx prisma migrate dev # cria as tabelas (users, accounts, sessions, verification_tokens)
+```
+
+### Login com Google (opcional)
+
+Crie credenciais OAuth em https://console.cloud.google.com/apis/credentials com o redirect URI `http://localhost:3000/api/auth/callback/google` e preencha `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` no `.env`.
+
 ## Getting Started
 
 First, run the development server:
